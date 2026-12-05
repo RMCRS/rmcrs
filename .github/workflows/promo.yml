@@ -1,0 +1,23 @@
+name: Promo du site
+on:
+  schedule:
+    - cron: "15 5 * * *"   # chaque jour vers 0 h 15 (heure de l'Est)
+  workflow_dispatch:        # bouton « Run workflow » pour forcer une mise à jour
+permissions:
+  contents: write
+jobs:
+  promo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Appliquer ou retirer la promo
+        env: { PROMO: "${{ secrets.PROMO }}" }
+        run: python scripts/promo.py index.html
+      - name: Publier si changement
+        run: |
+          git config user.name "promo-bot"
+          git config user.email "promo-bot@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || (git commit -m "Promo : mise à jour automatique des prix" && git push)
