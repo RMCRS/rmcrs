@@ -21,7 +21,7 @@ def card(m):
     reg = re.search(r'data-regular="([^"]+)"', b).group(1)
     code = re.search(r'class="product-name">([^<]+)<', b).group(1).split()[0].strip("*")
     if code in prix:
-        badge = f'<div class="product-badge sale">Neuf · {promo.get("titre","Promo")}</div>'
+        badge = f'<div class="product-badge sale">Neuf · En promo jusqu\'au {jour(promo["fin"])}</div>'
         price = f'<div class="product-price"><s class="price-old">{reg}</s> <span class="price-sale">{prix[code]}</span> <span class="taxes">+ taxes</span></div>'
     else:
         badge = '<div class="product-badge">Neuf</div>'
@@ -31,7 +31,7 @@ def card(m):
     return b
 new = re.sub(r'<div class="product-card" data-regular=.*?\n      </div>\n', card, html, flags=re.S)
 show = active and any(c in prix for c in re.findall(r'class="product-name">([^<\s*]+)', html))
-titre = f'{promo["titre"]} : du {jour(promo["debut"])} au {jour(promo["fin"])} inclusivement' if show else "Promotion"
+titre = f'{promo["titre"]} : jusqu\'au {jour(promo["fin"])} inclusivement' if show else "Promotion"
 new = re.sub(r'<strong id="promo-titre">[^<]*</strong>', f'<strong id="promo-titre">{titre}</strong>', new)
 new = re.sub(r'<div class="promo-banner" id="promo-banner"[^>]*>', '<div class="promo-banner" id="promo-banner">' if show else '<div class="promo-banner" id="promo-banner" style="display:none">', new)
 inconnus = sorted(set(prix) - set(re.findall(r'class="product-name">([^<\s*]+)', html)))
